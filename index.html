@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 MediCare Hub - Hospital Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>MediCare Hub</h2>
+            <p>Loading Hospital Management System...</p>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h1>MediCare<span>Hub</span></h1>
+        </div>
+
+        <div class="api-config">
+            <div class="config-header">
+                <i class="fas fa-server"></i>
+                <h3>API Connection</h3>
+            </div>
+            <div class="config-input">
+                <input type="text" id="api-url" placeholder="https://your-api.com">
+                <button id="save-api" class="btn-save">
+                    <i class="fas fa-link"></i>
+                </button>
+            </div>
+            <div class="connection-status">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="status-text">Disconnected</span>
+            </div>
+        </div>
+
+        <div class="nav-menu">
+            <a href="#" class="nav-item active" data-tab="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="patients">
+                <i class="fas fa-user-injured"></i>
+                <span>Patients</span>
+                <span class="badge" id="patients-badge">0</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="doctors">
+                <i class="fas fa-user-md"></i>
+                <span>Doctors</span>
+                <span class="badge" id="doctors-badge">0</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="appointments">
+                <i class="fas fa-calendar-check"></i>
+                <span>Appointments</span>
+                <span class="badge" id="appointments-badge">0</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="create">
+                <i class="fas fa-plus-circle"></i>
+                <span>Create New</span>
+            </a>
+        </div>
+
+        <div class="quick-actions">
+            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+            <button class="quick-btn" id="quick-patient">
+                <i class="fas fa-user-plus"></i>
+                <span>New Patient</span>
+            </button>
+            <button class="quick-btn" id="quick-appointment">
+                <i class="fas fa-calendar-plus"></i>
+                <span>Schedule</span>
+            </button>
+        </div>
+
+        <div class="user-profile">
+            <div class="avatar">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <div class="user-info">
+                <h4>Hospital Admin</h4>
+                <p>Administrator</p>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="global-search" placeholder="Search patients, doctors, appointments...">
+            </div>
+            <div class="header-actions">
+                <button class="btn-refresh" id="refresh-all">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh All
+                </button>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-count">3</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="content-wrapper">
+            <!-- Dashboard Tab -->
+            <section id="dashboard" class="tab-content active">
+                <div class="page-header">
+                    <h2><i class="fas fa-tachometer-alt"></i> Dashboard Overview</h2>
+                    <p>Welcome to MediCare Hub Hospital Management System</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-patients">0</h3>
+                            <p>Total Patients</p>
+                        </div>
+                        <div class="stat-trend">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>12%</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card purple">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-doctors">0</h3>
+                            <p>Total Doctors</p>
+                        </div>
+                        <div class="stat-trend">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>8%</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card green">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-appointments">0</h3>
+                            <p>Today's Appointments</p>
+                        </div>
+                        <div class="stat-trend">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>24%</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card orange">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="upcoming-count">0</h3>
+                            <p>Upcoming</p>
+                        </div>
+                        <div class="stat-trend">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>15%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content Grid -->
+                <div class="dashboard-grid">
+                    <!-- Recent Patients -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Recent Patients</h3>
+                            <a href="#" class="view-all" onclick="switchTab('patients')">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div id="recent-patients" class="recent-list">
+                                <!-- Will be populated by JS -->
+                                <div class="loading-item">
+                                    <div class="shimmer"></div>
+                                    <div class="shimmer"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Appointments -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-calendar-alt"></i> Upcoming Appointments</h3>
+                            <a href="#" class="view-all" onclick="switchTab('appointments')">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div id="upcoming-appointments" class="recent-list">
+                                <!-- Will be populated by JS -->
+                                <div class="loading-item">
+                                    <div class="shimmer"></div>
+                                    <div class="shimmer"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Appointments Chart -->
+                    <div class="card full-width">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-bar"></i> Appointments Overview</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="appointments-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-rocket"></i> Quick Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="quick-grid">
+                                <button class="action-btn" onclick="switchTab('create'); switchCreateTab('patient')">
+                                    <i class="fas fa-user-plus"></i>
+                                    <span>Add Patient</span>
+                                </button>
+                                <button class="action-btn" onclick="switchTab('create'); switchCreateTab('doctor')">
+                                    <i class="fas fa-user-md"></i>
+                                    <span>Add Doctor</span>
+                                </button>
+                                <button class="action-btn" onclick="switchTab('create'); switchCreateTab('appointment')">
+                                    <i class="fas fa-calendar-plus"></i>
+                                    <span>Schedule</span>
+                                </button>
+                                <button class="action-btn" onclick="showReport()">
+                                    <i class="fas fa-file-medical"></i>
+                                    <span>Generate Report</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Patients Tab -->
+            <section id="patients" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h2><i class="fas fa-user-injured"></i> Patients Management</h2>
+                        <p>Manage patient records and information</p>
+                    </div>
+                    <button class="btn-primary" onclick="switchTab('create'); switchCreateTab('patient')">
+                        <i class="fas fa-plus"></i> Add New Patient
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <div class="table-actions">
+                            <div class="search-box compact">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="patient-search" placeholder="Search patients...">
+                            </div>
+                            <select id="patient-filter" class="filter-select">
+                                <option value="all">All Patients</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Patient Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Birth Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patients-table">
+                                <!-- Will be populated by JS -->
+                                <tr>
+                                    <td colspan="6" class="loading-row">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        Loading patients...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Doctors Tab -->
+            <section id="doctors" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h2><i class="fas fa-user-md"></i> Doctors Management</h2>
+                        <p>Manage doctor profiles and specialties</p>
+                    </div>
+                    <button class="btn-primary" onclick="switchTab('create'); switchCreateTab('doctor')">
+                        <i class="fas fa-plus"></i> Add New Doctor
+                    </button>
+                </div>
+
+                <div class="cards-grid">
+                    <div id="doctors-container" class="cards-wrapper">
+                        <!-- Will be populated by JS -->
+                        <div class="loading-card">
+                            <div class="shimmer"></div>
+                            <div class="shimmer"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appointments Tab -->
+            <section id="appointments" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h2><i class="fas fa-calendar-check"></i> Appointments</h2>
+                        <p>Schedule and manage appointments</p>
+                    </div>
+                    <button class="btn-primary" onclick="switchTab('create'); switchCreateTab('appointment')">
+                        <i class="fas fa-plus"></i> Schedule Appointment
+                    </button>
+                </div>
+
+                <div class="appointments-view">
+                    <div class="view-controls">
+                        <div class="view-tabs">
+                            <button class="view-tab active" data-view="list">List View</button>
+                            <button class="view-tab" data-view="calendar">Calendar</button>
+                        </div>
+                        <div class="filters">
+                            <select id="status-filter" class="filter-select">
+                                <option value="all">All Status</option>
+                                <option value="scheduled">Scheduled</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                            <input type="date" id="date-filter" class="filter-select">
+                        </div>
+                    </div>
+
+                    <div id="appointments-container" class="appointments-list">
+                        <!-- Will be populated by JS -->
+                        <div class="loading-state">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading appointments...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Create New Tab -->
+            <section id="create" class="tab-content">
+                <div class="page-header">
+                    <h2><i class="fas fa-plus-circle"></i> Create New Record</h2>
+                    <p>Add new patients, doctors, or appointments</p>
+                </div>
+
+                <div class="create-wrapper">
+                    <div class="create-tabs">
+                        <button class="create-tab active" data-form="patient">
+                            <i class="fas fa-user-injured"></i>
+                            <span>New Patient</span>
+                        </button>
+                        <button class="create-tab" data-form="doctor">
+                            <i class="fas fa-user-md"></i>
+                            <span>New Doctor</span>
+                        </button>
+                        <button class="create-tab" data-form="appointment">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>New Appointment</span>
+                        </button>
+                    </div>
+
+                    <div class="form-container">
+                        <!-- Patient Form -->
+                        <form id="create-patient-form" class="create-form active">
+                            <div class="form-header">
+                                <h3><i class="fas fa-user-edit"></i> Patient Information</h3>
+                                <p>Fill in the patient details below</p>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="patient-name">
+                                        <i class="fas fa-user"></i> Full Name *
+                                    </label>
+                                    <input type="text" id="patient-name" required placeholder="John Doe">
+                                </div>
+                                <div class="form-group">
+                                    <label for="patient-email">
+                                        <i class="fas fa-envelope"></i> Email Address *
+                                    </label>
+                                    <input type="email" id="patient-email" required placeholder="john@example.com">
+                                </div>
+                                <div class="form-group">
+                                    <label for="patient-phone">
+                                        <i class="fas fa-phone"></i> Phone Number *
+                                    </label>
+                                    <input type="tel" id="patient-phone" required placeholder="+1 (123) 456-7890">
+                                </div>
+                                <div class="form-group">
+                                    <label for="patient-birthdate">
+                                        <i class="fas fa-calendar"></i> Date of Birth *
+                                    </label>
+                                    <input type="date" id="patient-birthdate" required>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-submit">
+                                    <i class="fas fa-save"></i> Create Patient
+                                </button>
+                                <button type="reset" class="btn-secondary">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                            </div>
+                            <div id="patient-form-message" class="form-message"></div>
+                        </form>
+
+                        <!-- Doctor Form -->
+                        <form id="create-doctor-form" class="create-form">
+                            <div class="form-header">
+                                <h3><i class="fas fa-user-md"></i> Doctor Information</h3>
+                                <p>Fill in the doctor details below</p>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="doctor-name">
+                                        <i class="fas fa-user"></i> Doctor Name *
+                                    </label>
+                                    <input type="text" id="doctor-name" required placeholder="Dr. Jane Smith">
+                                </div>
+                                <div class="form-group">
+                                    <label for="doctor-specialty">
+                                        <i class="fas fa-stethoscope"></i> Specialty *
+                                    </label>
+                                    <select id="doctor-specialty" required>
+                                        <option value="">Select Specialty</option>
+                                        <option value="Cardiology">Cardiology</option>
+                                        <option value="Dermatology">Dermatology</option>
+                                        <option value="Neurology">Neurology</option>
+                                        <option value="Pediatrics">Pediatrics</option>
+                                        <option value="Orthopedics">Orthopedics</option>
+                                        <option value="Gynecology">Gynecology</option>
+                                        <option value="Psychiatry">Psychiatry</option>
+                                        <option value="Dentistry">Dentistry</option>
+                                        <option value="Ophthalmology">Ophthalmology</option>
+                                        <option value="Surgery">Surgery</option>
+                                    </select>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="doctor-qualification">
+                                        <i class="fas fa-graduation-cap"></i> Qualifications
+                                    </label>
+                                    <textarea id="doctor-qualification" rows="3" placeholder="Medical degrees, certifications, etc."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-submit">
+                                    <i class="fas fa-save"></i> Create Doctor
+                                </button>
+                                <button type="reset" class="btn-secondary">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                            </div>
+                            <div id="doctor-form-message" class="form-message"></div>
+                        </form>
+
+                        <!-- Appointment Form -->
+                        <form id="create-appointment-form" class="create-form">
+                            <div class="form-header">
+                                <h3><i class="fas fa-calendar-plus"></i> Schedule Appointment</h3>
+                                <p>Fill in the appointment details below</p>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="appointment-patient">
+                                        <i class="fas fa-user-injured"></i> Patient *
+                                    </label>
+                                    <select id="appointment-patient" required>
+                                        <option value="">Select Patient</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="appointment-doctor">
+                                        <i class="fas fa-user-md"></i> Doctor *
+                                    </label>
+                                    <select id="appointment-doctor" required>
+                                        <option value="">Select Doctor</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="appointment-date">
+                                        <i class="fas fa-calendar"></i> Date *
+                                    </label>
+                                    <input type="date" id="appointment-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="appointment-time">
+                                        <i class="fas fa-clock"></i> Time *
+                                    </label>
+                                    <input type="time" id="appointment-time" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="appointment-duration">
+                                        <i class="fas fa-hourglass"></i> Duration
+                                    </label>
+                                    <select id="appointment-duration">
+                                        <option value="30">30 minutes</option>
+                                        <option value="60" selected>1 hour</option>
+                                        <option value="90">1.5 hours</option>
+                                        <option value="120">2 hours</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="appointment-type">
+                                        <i class="fas fa-file-medical"></i> Appointment Type
+                                    </label>
+                                    <select id="appointment-type">
+                                        <option value="checkup">Regular Checkup</option>
+                                        <option value="consultation">Consultation</option>
+                                        <option value="followup">Follow-up</option>
+                                        <option value="emergency">Emergency</option>
+                                        <option value="surgery">Surgery</option>
+                                    </select>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="appointment-notes">
+                                        <i class="fas fa-sticky-note"></i> Notes
+                                    </label>
+                                    <textarea id="appointment-notes" rows="3" placeholder="Any additional notes..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-submit">
+                                    <i class="fas fa-save"></i> Schedule Appointment
+                                </button>
+                                <button type="reset" class="btn-secondary">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                            </div>
+                            <div id="appointment-form-message" class="form-message"></div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>© 2024 MediCare Hub Hospital Management System | 
+                API: <span id="current-api-url" class="api-url">Not configured</span>
+            </p>
+            <p class="footer-links">
+                <a href="#"><i class="fas fa-question-circle"></i> Help</a>
+                <a href="#"><i class="fas fa-shield-alt"></i> Privacy</a>
+                <a href="#"><i class="fas fa-file-alt"></i> Terms</a>
+            </p>
+        </footer>
+    </main>
+
+    <!-- Modal for Details/Edit -->
+    <div id="modal" class="modal">
+        <div class="modal-overlay" onclick="closeModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title"></h2>
+                <button class="close-modal" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Include Chart.js for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
